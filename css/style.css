@@ -1271,3 +1271,4 @@ button:focus-visible {
 .tag.friends { background: #dcfce7; color: #166534; }
 .tag.school { background: #fef3c7; color: #92400e; }
 .tag.work { background: #ede9fe; color: #5b21b6; }
+.profile-pic img { object-fit: cover; }
