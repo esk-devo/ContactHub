@@ -9,11 +9,36 @@ var contactForm = document.getElementById("contactForm");
 var addContactModal = document.getElementById("addContactModal");
 var totalContacts = document.getElementById("totalContacts");
 var contactsCount = document.getElementById("contactsCount");
+var favoritesCount = document.getElementById("favoritesCount");
+var emergencyCount = document.getElementById("emergencyCount");
+var favoritesList = document.getElementById("favoritesList");
+var emergencyList = document.getElementById("emergencyList");
 var contacts = [];
 var currentId = null;
 
+// ===== Validation =====
+function validateForm() {
+  var phoneRegex = /^01[0125][0-9]{8}$/;
+
+  if (fullName.value.trim().length < 2) {
+    Swal.fire({ icon: "error", title: "Invalid Name", text: "Name must be at least 2 characters." });
+    return false;
+  }
+
+  if (!phoneRegex.test(phoneNumber.value)) {
+    Swal.fire({ icon: "error", title: "Invalid Phone", text: "Enter a valid Egyptian number, e.g. 01012345678" });
+    return false;
+  }
+
+  return true;
+}
+
 // ===== Add =====
 saveContactBtn.addEventListener("click", function () {
+  if (validateForm() === false) {
+    return;
+  }
+
   var contact = {
     id: Date.now(),
     name: fullName.value,
@@ -47,7 +72,7 @@ function displayContacts() {
       <div class="col-md-6">
         <div class="contact-card">
           <div class="contact-header">
-            <div class="contact-avatar bg-danger">
+            <div class="contact-avatar ${contacts[i].isFavorite ? "favorite" : ""} ${contacts[i].isEmergency ? "emergency" : ""}">
               ${contacts[i].name.charAt(0)}
             </div>
             <div class="contact-info">
@@ -75,11 +100,11 @@ function displayContacts() {
             <button class="contact-action email" title="Email">
               <i class="fas fa-envelope"></i>
             </button>
-            <button class="contact-action favorite" title="Favorite">
-              <i class="far fa-star"></i>
+            <button class="contact-action favorite ${contacts[i].isFavorite ? "active" : ""}" title="Favorite" onclick="toggleFavorite(${contacts[i].id})">
+              <i class="${contacts[i].isFavorite ? "fas" : "far"} fa-star"></i>
             </button>
-            <button class="contact-action emergency" title="Emergency">
-              <i class="far fa-heart"></i>
+            <button class="contact-action emergency ${contacts[i].isEmergency ? "active" : ""}" title="Emergency" onclick="toggleEmergency(${contacts[i].id})">
+              <i class="${contacts[i].isEmergency ? "fas" : "far"} fa-heart"></i>
             </button>
             <button class="contact-action" title="Edit" onclick="editContact(${contacts[i].id})">
               <i class="fas fa-edit"></i>
@@ -95,7 +120,64 @@ function displayContacts() {
   rowData.innerHTML = cards;
   totalContacts.innerHTML = contacts.length;
   contactsCount.innerHTML = contacts.length;
+
+  var favorites = contacts.filter(function (contact) {
+    return contact.isFavorite;
+  });
+  var emergencies = contacts.filter(function (contact) {
+    return contact.isEmergency;
+  });
+
+  favoritesCount.innerHTML = favorites.length;
+  emergencyCount.innerHTML = emergencies.length;
+  displaySideList(favorites, favoritesList, "favorites-call");
+  displaySideList(emergencies, emergencyList, "emergency-call");
 }
+
+// ===== Favorites & Emergency =====
+function toggleFavorite(id) {
+  var contact = contacts.find(function (contact) {
+    return contact.id === id;
+  });
+
+  contact.isFavorite = !contact.isFavorite;
+
+  localStorage.setItem("contacts", JSON.stringify(contacts));
+  displayContacts();
+}
+function toggleEmergency(id) {
+  var contact = contacts.find(function (contact) {
+    return contact.id === id;
+  });
+
+  contact.isEmergency = !contact.isEmergency;
+
+  localStorage.setItem("contacts", JSON.stringify(contacts));
+  displayContacts();
+}
+
+function displaySideList(list, element, btnClass) {
+  var cards = "";
+
+  for (let i = 0; i < list.length; i++) {
+    cards += `
+      <div class="sidebar-contact-card">
+        <div class="sidebar-contact-avatar" style="background: #7c3aed">
+          ${list[i].name.charAt(0)}
+        </div>
+        <div class="sidebar-contact-info">
+          <h5>${list[i].name}</h5>
+          <p>${list[i].phone}</p>
+        </div>
+        <a href="tel:${list[i].phone}" class="sidebar-call-btn text-decoration-none ${btnClass}" aria-label="Call">
+          <i class="fas fa-phone"></i>
+        </a>
+      </div>`;
+  }
+
+  element.innerHTML = cards;
+}
+
 // ===== Edit =====
 function editContact(id) {
   var contact = contacts.find(function (contact) {
@@ -143,6 +225,10 @@ function deleteContact(id) {
 }
 // ===== Update =====
 updateContactBtn.addEventListener("click", function () {
+  if (validateForm() === false) {
+    return;
+  }
+
   var contact = contacts.find(function (contact) {
     return contact.id === currentId;
   });
@@ -164,6 +250,13 @@ updateContactBtn.addEventListener("click", function () {
     timer: 1500,
     showConfirmButton: false,
   });
+});
+// ===== Open add form =====
+document.getElementById("addContactBtn").addEventListener("click", function () {
+  currentId = null;
+  contactForm.reset();
+  saveContactBtn.classList.remove("d-none");
+  updateContactBtn.classList.add("d-none");
 });
 
 // ===== Load saved contacts =====
