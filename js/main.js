@@ -14,6 +14,10 @@ var emergencyCount = document.getElementById("emergencyCount");
 var favoritesList = document.getElementById("favoritesList");
 var emergencyList = document.getElementById("emergencyList");
 var searchInput = document.getElementById("searchInput");
+var group = document.getElementById("group");
+var notes = document.getElementById("notes");
+var isFavorite = document.getElementById("isFavorite");
+var isEmergency = document.getElementById("isEmergency");
 var contacts = [];
 var currentId = null;
 
@@ -62,6 +66,10 @@ saveContactBtn.addEventListener("click", function () {
     phone: phoneNumber.value,
     email: emailAddress.value,
     address: address.value,
+    group: group.value,
+    notes: notes.value,
+    isFavorite: isFavorite.checked,
+    isEmergency: isEmergency.checked,
   };
 
   contacts.push(contact);
@@ -120,6 +128,9 @@ function displayContacts() {
               <i class="fas fa-map-marker-alt"></i>
               <span>${contacts[i].address}</span>
             </div>
+          </div>
+          <div class="contact-tags">
+            <span class="tag text-capitalize ${contacts[i].group} ${contacts[i].group ? "" : "d-none"}">${contacts[i].group}</span>
           </div>
           <div class="contact-actions">
             <a href="tel:${contacts[i].phone}" class="contact-action call text-decoration-none" title="Call">
@@ -223,6 +234,10 @@ function editContact(id) {
   phoneNumber.value = contact.phone;
   emailAddress.value = contact.email;
   address.value = contact.address;
+  group.value = contact.group || "";
+  notes.value = contact.notes || "";
+  isFavorite.checked = contact.isFavorite;
+  isEmergency.checked = contact.isEmergency;
 
   saveContactBtn.classList.add("d-none");
   updateContactBtn.classList.remove("d-none");
@@ -272,6 +287,10 @@ updateContactBtn.addEventListener("click", function () {
   contact.phone = phoneNumber.value;
   contact.email = emailAddress.value;
   contact.address = address.value;
+  contact.group = group.value;
+  contact.notes = notes.value;
+  contact.isFavorite = isFavorite.checked;
+  contact.isEmergency = isEmergency.checked;
 
   localStorage.setItem("contacts", JSON.stringify(contacts));
   displayContacts();
