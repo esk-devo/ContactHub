@@ -27,7 +27,7 @@ var currentPhoto = "";
 
 // ===== Validation =====
 function validateForm() {
-  var phoneRegex = /^01[0125][0-9]{8}$/;
+  var phoneRegex = /^(\+20|0)1[0125][0-9]{8}$/;
   var emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
   var nameRegex = /^[a-zA-Z\u0621-\u064A\s]{2,50}$/;
 
@@ -63,6 +63,19 @@ function validateForm() {
       icon: "error",
       title: "Invalid Address",
       text: "Address can't contain < or >",
+    });
+    return false;
+  }
+
+  var isDuplicate = contacts.some(function (contact) {
+    return contact.phone === phoneNumber.value && contact.id !== currentId;
+  });
+
+  if (isDuplicate) {
+    Swal.fire({
+      icon: "error",
+      title: "Duplicate Phone",
+      text: "A contact with this phone number already exists.",
     });
     return false;
   }
@@ -217,6 +230,7 @@ function displayContacts() {
           </div>
           <div class="contact-tags">
             <span class="tag text-capitalize ${contacts[i].group} ${contacts[i].group ? "" : "d-none"}">${contacts[i].group}</span>
+            <span class="tag emergency ${contacts[i].isEmergency ? "" : "d-none"}"><i class="fas fa-heartbeat"></i> Emergency</span>
           </div>
           <div class="contact-actions">
             <a href="tel:${contacts[i].phone}" class="contact-action call text-decoration-none" title="Call">
@@ -413,5 +427,6 @@ searchInput.addEventListener("input", function () {
 // ===== Load saved contacts =====
 if (localStorage.getItem("contacts") !== null) {
   contacts = JSON.parse(localStorage.getItem("contacts"));
-  displayContacts();
 }
+
+displayContacts();
