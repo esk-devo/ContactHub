@@ -89,6 +89,7 @@ saveContactBtn.addEventListener("click", function () {
     showConfirmButton: false,
   });
 });
+
 // ===== Initials =====
 function getInitials(name) {
   var words = name.trim().split(/\s+/);
@@ -100,6 +101,7 @@ function getInitials(name) {
 
   return initials.toUpperCase();
 }
+
 // ===== Display =====
 function displayContacts() {
   var cards = "";
@@ -120,7 +122,7 @@ function displayContacts() {
         <div class="contact-card">
           <div class="contact-header">
             <div class="contact-avatar ${contacts[i].isFavorite ? "favorite" : ""} ${contacts[i].isEmergency ? "emergency" : ""}">
-              ${contacts[i].name.charAt(0)}
+              ${getInitials(contacts[i].name)}
             </div>
             <div class="contact-info">
               <h4>${contacts[i].name}</h4>
@@ -218,7 +220,7 @@ function displaySideList(list, element, btnClass) {
     cards += `
       <div class="sidebar-contact-card">
         <div class="sidebar-contact-avatar" style="background: #7c3aed">
-          ${list[i].name.charAt(0)}
+          ${getInitials(list[i].name)}
         </div>
         <div class="sidebar-contact-info">
           <h5>${list[i].name}</h5>
@@ -321,7 +323,7 @@ updateContactBtn.addEventListener("click", function () {
 // ===== Open add form =====
 document.getElementById("addContactBtn").addEventListener("click", function () {
   currentId = null;
-  modalTitle.innerHTML = "Add New Contact"; // 👈 السطر الجديد
+  modalTitle.innerHTML = "Add New Contact";
   contactForm.reset();
   saveContactBtn.classList.remove("d-none");
   updateContactBtn.classList.add("d-none");
