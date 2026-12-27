@@ -3,10 +3,16 @@ var phoneNumber = document.getElementById("phoneNumber");
 var emailAddress = document.getElementById("emailAddress");
 var address = document.getElementById("address");
 var saveContactBtn = document.getElementById("saveContactBtn");
+var updateContactBtn = document.getElementById("updateContactBtn");
 var rowData = document.getElementById("rowData");
-
+var contactForm = document.getElementById("contactForm");
+var addContactModal = document.getElementById("addContactModal");
+var totalContacts = document.getElementById("totalContacts");
+var contactsCount = document.getElementById("contactsCount");
 var contacts = [];
+var currentId = null;
 
+// ===== Add =====
 saveContactBtn.addEventListener("click", function () {
   var contact = {
     id: Date.now(),
@@ -19,8 +25,20 @@ saveContactBtn.addEventListener("click", function () {
   contacts.push(contact);
   localStorage.setItem("contacts", JSON.stringify(contacts));
   displayContacts();
+
+  contactForm.reset();
+  bootstrap.Modal.getOrCreateInstance(addContactModal).hide();
+
+  Swal.fire({
+    title: "Added!",
+    text: "Contact has been added successfully.",
+    icon: "success",
+    timer: 1500,
+    showConfirmButton: false,
+  });
 });
 
+// ===== Display =====
 function displayContacts() {
   var cards = "";
 
@@ -63,7 +81,7 @@ function displayContacts() {
             <button class="contact-action emergency" title="Emergency">
               <i class="far fa-heart"></i>
             </button>
-            <button class="contact-action" title="Edit">
+            <button class="contact-action" title="Edit" onclick="editContact(${contacts[i].id})">
               <i class="fas fa-edit"></i>
             </button>
             <button class="contact-action delete" title="Delete" onclick="deleteContact(${contacts[i].id})">
@@ -75,17 +93,80 @@ function displayContacts() {
   }
 
   rowData.innerHTML = cards;
+  totalContacts.innerHTML = contacts.length;
+  contactsCount.innerHTML = contacts.length;
 }
-
-function deleteContact(id) {
-  contacts = contacts.filter(function (contact) {
-    return contact.id !== id;
+// ===== Edit =====
+function editContact(id) {
+  var contact = contacts.find(function (contact) {
+    return contact.id === id;
   });
+
+  currentId = id;
+
+  fullName.value = contact.name;
+  phoneNumber.value = contact.phone;
+  emailAddress.value = contact.email;
+  address.value = contact.address;
+
+  saveContactBtn.classList.add("d-none");
+  updateContactBtn.classList.remove("d-none");
+
+  bootstrap.Modal.getOrCreateInstance(addContactModal).show();
+}
+// ===== Delete =====
+function deleteContact(id) {
+  Swal.fire({
+    title: "Delete Contact?",
+    text: "This action cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete it!",
+  }).then(function (result) {
+    if (result.isConfirmed) {
+      contacts = contacts.filter(function (contact) {
+        return contact.id !== id;
+      });
+
+      localStorage.setItem("contacts", JSON.stringify(contacts));
+      displayContacts();
+
+      Swal.fire({
+        title: "Deleted!",
+        text: "Contact has been deleted.",
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    }
+  });
+}
+// ===== Update =====
+updateContactBtn.addEventListener("click", function () {
+  var contact = contacts.find(function (contact) {
+    return contact.id === currentId;
+  });
+
+  contact.name = fullName.value;
+  contact.phone = phoneNumber.value;
+  contact.email = emailAddress.value;
+  contact.address = address.value;
 
   localStorage.setItem("contacts", JSON.stringify(contacts));
   displayContacts();
-}
 
+  bootstrap.Modal.getOrCreateInstance(addContactModal).hide();
+
+  Swal.fire({
+    title: "Updated!",
+    text: "Contact has been updated successfully.",
+    icon: "success",
+    timer: 1500,
+    showConfirmButton: false,
+  });
+});
+
+// ===== Load saved contacts =====
 if (localStorage.getItem("contacts") !== null) {
   contacts = JSON.parse(localStorage.getItem("contacts"));
   displayContacts();
