@@ -18,6 +18,7 @@ var group = document.getElementById("group");
 var notes = document.getElementById("notes");
 var isFavorite = document.getElementById("isFavorite");
 var isEmergency = document.getElementById("isEmergency");
+var modalTitle = document.getElementById("addContactModalLabel");
 var contacts = [];
 var currentId = null;
 
@@ -88,7 +89,17 @@ saveContactBtn.addEventListener("click", function () {
     showConfirmButton: false,
   });
 });
+// ===== Initials =====
+function getInitials(name) {
+  var words = name.trim().split(/\s+/);
+  var initials = words[0].charAt(0);
 
+  if (words.length > 1) {
+    initials += "\u200c" + words[1].charAt(0);
+  }
+
+  return initials.toUpperCase();
+}
 // ===== Display =====
 function displayContacts() {
   var cards = "";
@@ -229,6 +240,7 @@ function editContact(id) {
   });
 
   currentId = id;
+  modalTitle.innerHTML = "Edit Contact";
 
   fullName.value = contact.name;
   phoneNumber.value = contact.phone;
@@ -309,6 +321,7 @@ updateContactBtn.addEventListener("click", function () {
 // ===== Open add form =====
 document.getElementById("addContactBtn").addEventListener("click", function () {
   currentId = null;
+  modalTitle.innerHTML = "Add New Contact"; // 👈 السطر الجديد
   contactForm.reset();
   saveContactBtn.classList.remove("d-none");
   updateContactBtn.classList.add("d-none");
