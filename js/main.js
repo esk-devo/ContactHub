@@ -77,12 +77,16 @@ function displayContacts() {
   rowData.innerHTML = cards;
 }
 
-if (localStorage.getItem("contacts") !== null) {
-  contacts = JSON.parse(localStorage.getItem("contacts"));
-  displayContacts();
-}
-
 function deleteContact(id) {
   contacts = contacts.filter(function (contact) {
     return contact.id !== id;
   });
+
+  localStorage.setItem("contacts", JSON.stringify(contacts));
+  displayContacts();
+}
+
+if (localStorage.getItem("contacts") !== null) {
+  contacts = JSON.parse(localStorage.getItem("contacts"));
+  displayContacts();
+}
