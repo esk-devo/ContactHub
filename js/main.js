@@ -29,12 +29,13 @@ var currentPhoto = "";
 function validateForm() {
   var phoneRegex = /^01[0125][0-9]{8}$/;
   var emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  var nameRegex = /^[a-zA-Z\u0621-\u064A\s]{2,50}$/;
 
-  if (fullName.value.trim().length < 2) {
+  if (!nameRegex.test(fullName.value.trim())) {
     Swal.fire({
       icon: "error",
       title: "Invalid Name",
-      text: "Name must be at least 2 characters.",
+      text: "Name must be 2-50 letters only.",
     });
     return false;
   }
@@ -47,6 +48,7 @@ function validateForm() {
     });
     return false;
   }
+
   if (emailAddress.value !== "" && !emailRegex.test(emailAddress.value)) {
     Swal.fire({
       icon: "error",
@@ -55,6 +57,16 @@ function validateForm() {
     });
     return false;
   }
+
+  if (/[<>]/.test(address.value)) {
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Address",
+      text: "Address can't contain < or >",
+    });
+    return false;
+  }
+
   return true;
 }
 
