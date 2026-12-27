@@ -13,23 +13,40 @@ var favoritesCount = document.getElementById("favoritesCount");
 var emergencyCount = document.getElementById("emergencyCount");
 var favoritesList = document.getElementById("favoritesList");
 var emergencyList = document.getElementById("emergencyList");
+var searchInput = document.getElementById("searchInput");
 var contacts = [];
 var currentId = null;
 
 // ===== Validation =====
 function validateForm() {
   var phoneRegex = /^01[0125][0-9]{8}$/;
+  var emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
   if (fullName.value.trim().length < 2) {
-    Swal.fire({ icon: "error", title: "Invalid Name", text: "Name must be at least 2 characters." });
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Name",
+      text: "Name must be at least 2 characters.",
+    });
     return false;
   }
 
   if (!phoneRegex.test(phoneNumber.value)) {
-    Swal.fire({ icon: "error", title: "Invalid Phone", text: "Enter a valid Egyptian number, e.g. 01012345678" });
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Phone",
+      text: "Enter a valid Egyptian number, e.g. 01012345678",
+    });
     return false;
   }
-
+  if (emailAddress.value !== "" && !emailRegex.test(emailAddress.value)) {
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Email",
+      text: "Enter a valid email, e.g. name@example.com",
+    });
+    return false;
+  }
   return true;
 }
 
@@ -49,6 +66,7 @@ saveContactBtn.addEventListener("click", function () {
 
   contacts.push(contact);
   localStorage.setItem("contacts", JSON.stringify(contacts));
+  searchInput.value = "";
   displayContacts();
 
   contactForm.reset();
@@ -66,8 +84,18 @@ saveContactBtn.addEventListener("click", function () {
 // ===== Display =====
 function displayContacts() {
   var cards = "";
+  var term = searchInput.value.trim().toLowerCase();
 
   for (let i = 0; i < contacts.length; i++) {
+    var isMatch =
+      contacts[i].name.toLowerCase().includes(term) ||
+      contacts[i].phone.includes(term) ||
+      contacts[i].email.toLowerCase().includes(term);
+
+    if (!isMatch) {
+      continue;
+    }
+
     cards += `
       <div class="col-md-6">
         <div class="contact-card">
@@ -94,12 +122,12 @@ function displayContacts() {
             </div>
           </div>
           <div class="contact-actions">
-            <button class="contact-action call" title="Call">
+            <a href="tel:${contacts[i].phone}" class="contact-action call text-decoration-none" title="Call">
               <i class="fas fa-phone"></i>
-            </button>
-            <button class="contact-action email" title="Email">
+            </a>
+            <a href="mailto:${contacts[i].email}" class="contact-action email text-decoration-none ${contacts[i].email ? "" : "d-none"}" title="Email">
               <i class="fas fa-envelope"></i>
-            </button>
+            </a>
             <button class="contact-action favorite ${contacts[i].isFavorite ? "active" : ""}" title="Favorite" onclick="toggleFavorite(${contacts[i].id})">
               <i class="${contacts[i].isFavorite ? "fas" : "far"} fa-star"></i>
             </button>
@@ -115,6 +143,10 @@ function displayContacts() {
           </div>
         </div>
       </div>`;
+  }
+
+  if (cards === "") {
+    cards = `<p class="text-center text-secondary py-5">No contacts found</p>`;
   }
 
   rowData.innerHTML = cards;
@@ -145,6 +177,7 @@ function toggleFavorite(id) {
   localStorage.setItem("contacts", JSON.stringify(contacts));
   displayContacts();
 }
+
 function toggleEmergency(id) {
   var contact = contacts.find(function (contact) {
     return contact.id === id;
@@ -196,6 +229,7 @@ function editContact(id) {
 
   bootstrap.Modal.getOrCreateInstance(addContactModal).show();
 }
+
 // ===== Delete =====
 function deleteContact(id) {
   Swal.fire({
@@ -223,6 +257,7 @@ function deleteContact(id) {
     }
   });
 }
+
 // ===== Update =====
 updateContactBtn.addEventListener("click", function () {
   if (validateForm() === false) {
@@ -251,12 +286,18 @@ updateContactBtn.addEventListener("click", function () {
     showConfirmButton: false,
   });
 });
+
 // ===== Open add form =====
 document.getElementById("addContactBtn").addEventListener("click", function () {
   currentId = null;
   contactForm.reset();
   saveContactBtn.classList.remove("d-none");
   updateContactBtn.classList.add("d-none");
+});
+
+// ===== Search =====
+searchInput.addEventListener("input", function () {
+  displayContacts();
 });
 
 // ===== Load saved contacts =====
