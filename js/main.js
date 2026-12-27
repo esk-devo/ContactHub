@@ -19,8 +19,11 @@ var notes = document.getElementById("notes");
 var isFavorite = document.getElementById("isFavorite");
 var isEmergency = document.getElementById("isEmergency");
 var modalTitle = document.getElementById("addContactModalLabel");
+var photoInput = document.getElementById("photoInput");
+var photoPreview = document.querySelector(".contact-photo-preview");
 var contacts = [];
 var currentId = null;
+var currentPhoto = "";
 
 // ===== Validation =====
 function validateForm() {
@@ -55,6 +58,54 @@ function validateForm() {
   return true;
 }
 
+// ===== Photo =====
+function showPhoto(photo) {
+  currentPhoto = photo;
+
+  if (photo) {
+    photoPreview.innerHTML = `<img src="${photo}" alt="Contact photo">`;
+  } else {
+    photoPreview.innerHTML = `<i class="fas fa-user"></i>`;
+  }
+}
+
+photoInput.addEventListener("change", function () {
+  var file = photoInput.files[0];
+
+  if (!file) {
+    return;
+  }
+
+  var img = new Image();
+
+  img.onload = function () {
+    var size = 200;
+    var side = Math.min(img.width, img.height);
+    var canvas = document.createElement("canvas");
+    var ctx = canvas.getContext("2d");
+
+    canvas.width = size;
+    canvas.height = size;
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+
+    showPhoto(canvas.toDataURL("image/jpeg", 0.8));
+    URL.revokeObjectURL(img.src);
+  };
+
+  img.onerror = function () {
+    Swal.fire({
+      icon: "error",
+      title: "Invalid Photo",
+      text: "Please choose an image file.",
+    });
+  };
+
+  img.src = URL.createObjectURL(file);
+  photoInput.value = "";
+});
+
 // ===== Add =====
 saveContactBtn.addEventListener("click", function () {
   if (validateForm() === false) {
@@ -71,6 +122,7 @@ saveContactBtn.addEventListener("click", function () {
     notes: notes.value,
     isFavorite: isFavorite.checked,
     isEmergency: isEmergency.checked,
+    photo: currentPhoto,
   };
 
   contacts.push(contact);
@@ -102,6 +154,15 @@ function getInitials(name) {
   return initials.toUpperCase();
 }
 
+// ===== Avatar =====
+function getAvatar(contact) {
+  if (contact.photo) {
+    return `<img src="${contact.photo}" alt="">`;
+  }
+
+  return getInitials(contact.name);
+}
+
 // ===== Display =====
 function displayContacts() {
   var cards = "";
@@ -122,7 +183,7 @@ function displayContacts() {
         <div class="contact-card">
           <div class="contact-header">
             <div class="contact-avatar ${contacts[i].isFavorite ? "favorite" : ""} ${contacts[i].isEmergency ? "emergency" : ""}">
-              ${getInitials(contacts[i].name)}
+              ${getAvatar(contacts[i])}
             </div>
             <div class="contact-info">
               <h4>${contacts[i].name}</h4>
@@ -220,7 +281,7 @@ function displaySideList(list, element, btnClass) {
     cards += `
       <div class="sidebar-contact-card">
         <div class="sidebar-contact-avatar" style="background: #7c3aed">
-          ${getInitials(list[i].name)}
+          ${getAvatar(list[i])}
         </div>
         <div class="sidebar-contact-info">
           <h5>${list[i].name}</h5>
@@ -252,6 +313,7 @@ function editContact(id) {
   notes.value = contact.notes || "";
   isFavorite.checked = contact.isFavorite;
   isEmergency.checked = contact.isEmergency;
+  showPhoto(contact.photo || "");
 
   saveContactBtn.classList.add("d-none");
   updateContactBtn.classList.remove("d-none");
@@ -305,6 +367,7 @@ updateContactBtn.addEventListener("click", function () {
   contact.notes = notes.value;
   contact.isFavorite = isFavorite.checked;
   contact.isEmergency = isEmergency.checked;
+  contact.photo = currentPhoto;
 
   localStorage.setItem("contacts", JSON.stringify(contacts));
   displayContacts();
@@ -325,6 +388,7 @@ document.getElementById("addContactBtn").addEventListener("click", function () {
   currentId = null;
   modalTitle.innerHTML = "Add New Contact";
   contactForm.reset();
+  showPhoto("");
   saveContactBtn.classList.remove("d-none");
   updateContactBtn.classList.add("d-none");
 });
